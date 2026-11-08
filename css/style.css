@@ -2887,3 +2887,20 @@ ul.large-normal li::marker {
     font-size: 2rem;
   }
 }
+
+/* Capturas de pantalla de la app (formato vertical) en "¿Cómo funciona?" */
+.features-flow img.app-screenshot {
+  width: auto;
+  max-width: 100%;
+  height: 480px;
+  object-fit: contain;
+  border-radius: 24px;
+  display: block;
+  margin: 0 auto;
+}
+
+@media screen and (max-width: 800px) {
+  .features-flow img.app-screenshot {
+    height: 420px;
+  }
+}
