@@ -256,7 +256,7 @@ body {
   width: 100%;
   overflow: hidden;
 
-  background-image: url("");
+  background-image: url("../img/cumulo_de_ropa.png");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -2720,6 +2720,7 @@ ul.large-normal li::marker {
   display: grid;
   grid-template-columns: 1fr;
   gap: 20px;
+  align-items: start;
 }
 
 .pains-col {
@@ -2747,7 +2748,7 @@ ul.large-normal li::marker {
 .pains-col-title {
   font-size: 1.5rem;
   font-weight: 700;
-  margin-bottom: 18px;
+  margin-bottom: 0;
   color: inherit;
 }
 
@@ -2762,16 +2763,105 @@ ul.large-normal li::marker {
 }
 
 .pains-list li {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  margin: 0 0 16px;
+  margin: 0;
+  display: grid;
+  grid-template-rows: 1fr;
   font-size: 1rem;
   line-height: 1.55;
 }
 
-.pains-list li:last-child {
-  margin-bottom: 0;
+.pains-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* El espacio va dentro del item para que también se pliegue */
+.pains-item > span {
+  margin-top: 16px;
+}
+
+/* Título de cada lista: botón del acordeón */
+.pains-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pains-toggle:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 6px;
+  border-radius: 4px;
+}
+
+.pains-chevron {
+  display: none;
+  margin-left: auto;
+  font-size: 1rem;
+  transition: transform 0.4s ease;
+}
+
+/* Acordeón: main.js agrega .is-accordion; sin JS las listas quedan abiertas */
+.is-accordion .pains-chevron {
+  display: inline-block;
+}
+
+.is-accordion .pains-col.is-open .pains-chevron {
+  transform: rotate(180deg);
+}
+
+.is-accordion .pains-list li {
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--pains-delay, 0s);
+}
+
+.is-accordion .pains-item {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateX(-24px);
+  transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.4s;
+  transition-delay: var(--pains-delay, 0s);
+}
+
+.is-accordion .pains-icon {
+  transform: scale(0.4) rotate(-90deg);
+  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition-delay: var(--pains-delay, 0s);
+}
+
+.is-accordion .pains-list li.is-open {
+  grid-template-rows: 1fr;
+}
+
+.is-accordion li.is-open .pains-item {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+}
+
+.is-accordion li.is-open .pains-icon {
+  transform: none;
+}
+
+.is-accordion.is-instant * {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-accordion * {
+    transition: none !important;
+  }
 }
 
 .pains-icon {

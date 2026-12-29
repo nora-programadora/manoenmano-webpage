@@ -46,7 +46,106 @@
 
 	};
 
+	// Acordeón de "Si vendes" / "Si compras":
+	// con mouse se abre al pasar el cursor; en pantallas táctiles o chicas, al hacer scroll.
+	var painsAccordion = function() {
+		var grid = document.querySelector('.pains-grid');
+		if (!grid || !window.matchMedia) { return; }
+
+		var hoverMode = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 768px)');
+		var STAGGER = 90; // ms entre un elemento y el siguiente
+		var cols = $(grid).find('.pains-col').toArray();
+
+		var setItem = function(li, open, order) {
+			li.style.setProperty('--pains-delay', (order * STAGGER) + 'ms');
+			li.classList.toggle('is-open', open);
+		};
+
+		var syncCol = function(col) {
+			var open = !!col.querySelector('li.is-open');
+			col.classList.toggle('is-open', open);
+			col.querySelector('.pains-toggle').setAttribute('aria-expanded', String(open));
+		};
+
+		var setCol = function(col, open) {
+			$(col).find('li').each(function(i) { setItem(this, open, open ? i : 0); });
+			syncCol(col);
+		};
+
+		var openOnly = function(col) {
+			cols.forEach(function(other) {
+				var open = other === col;
+				if (other.classList.contains('is-open') !== open) { setCol(other, open); }
+			});
+		};
+
+		// Abre cada elemento cuando su posición final entra en pantalla.
+		// "pending" es la altura que aún falta por desplegar arriba de él.
+		var revealOnScroll = function() {
+			if (hoverMode.matches) { return; }
+			var limit = window.innerHeight * 0.85;
+			var pending = 0, order = 0, lastTop = null;
+
+			cols.forEach(function(col) {
+				var colTop = col.getBoundingClientRect().top;
+				if (colTop === lastTop) { pending = 0; } // columnas lado a lado
+				lastTop = colTop;
+
+				$(col).find('li').each(function() {
+					var rect = this.getBoundingClientRect();
+					var manual = col.hasAttribute('data-manual');
+					if (!manual && !this.classList.contains('is-open') && rect.top + pending < limit) {
+						setItem(this, true, order++);
+					}
+					if (!manual || this.classList.contains('is-open')) {
+						pending += this.firstElementChild.scrollHeight - rect.height;
+					}
+				});
+				syncCol(col);
+			});
+		};
+
+		cols.forEach(function(col) {
+			$(col).on('mouseenter', function() {
+				// No abrir si la página se está desplazando sola hacia otra sección
+				if (hoverMode.matches && !$('html, body').is(':animated')) { openOnly(col); }
+			});
+
+			$(col).find('.pains-toggle').on('click', function(e) {
+				var isOpen = col.classList.contains('is-open');
+				if (hoverMode.matches) {
+					// El clic del mouse llega con la lista ya abierta por el hover; solo el teclado la cierra
+					var byKeyboard = e.originalEvent && e.originalEvent.detail === 0;
+					openOnly(isOpen && byKeyboard ? null : col);
+				} else {
+					col.setAttribute('data-manual', '');
+					setCol(col, !isOpen);
+				}
+			});
+		});
+
+		// Antes de saltar a otra sección, desplegar sin animación para que el destino no se mueva
+		$(document).on('pains:settle', function() {
+			if (hoverMode.matches) { return; }
+			grid.classList.add('is-instant');
+			cols.forEach(function(col) {
+				if (!col.hasAttribute('data-manual')) { setCol(col, true); }
+			});
+			void grid.offsetHeight;
+			grid.classList.remove('is-instant');
+		});
+
+		grid.classList.add('is-accordion', 'is-instant');
+		cols.forEach(syncCol);
+		void grid.offsetHeight;
+		grid.classList.remove('is-instant');
+
+		$(window).on('scroll resize load', revealOnScroll);
+		revealOnScroll();
+	};
+
     $.fn.goTo = function() {
+        $(document).trigger('pains:settle');
         $('html, body').animate({
             scrollTop: ($(this).offset().top - $('.site-header').outerHeight()) + 'px'
         }, 'slow');
@@ -55,6 +154,7 @@
 
 	$(function(){
 		owlCarousel();
+		painsAccordion();
 
 		$('#spots-left').text(SPOTS_LEFT);
 
