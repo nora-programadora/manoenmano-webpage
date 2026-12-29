@@ -2994,3 +2994,154 @@ ul.large-normal li::marker {
     height: 420px;
   }
 }
+
+/* ==========================================================================================================
+   ANIMACIONES DE "¿CÓMO FUNCIONA?"
+   main.js agrega .how-ready a <html> y, al entrar en pantalla, .is-in a cada .how-col.
+   Sin JS (o con "reducir movimiento") todo se muestra sin animar.
+   ========================================================================================================== */
+.features-header h2::after {
+  content: "";
+  display: block;
+  width: 96px;
+  height: 5px;
+  margin: 14px auto 0;
+  border-radius: 5px;
+  background: var(--color-mustard);
+}
+
+/* Por encima de la curva siguiente, para que no recorte la sombra */
+.fh5co-features-outer {
+  position: relative;
+  z-index: 1;
+}
+
+/* La columna es flex: evita que la etiqueta se estire a todo el ancho */
+.sm-6-content .step-badge {
+  align-self: flex-start;
+}
+
+@media screen and (max-width: 993px) {
+  .sm-6-content .step-badge {
+    align-self: center;
+  }
+}
+
+.how-col img {
+  box-shadow: 0 18px 40px rgba(109, 74, 107, 0.22);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .how-ready .how-col {
+    --how-side: 1; /* 1: entra desde la derecha, -1: desde la izquierda */
+  }
+
+  .how-ready .how-col.in-order-1,
+  .how-ready .how-col.in-order-3 {
+    --how-side: -1;
+  }
+
+  /* Estado inicial */
+  .how-ready .how-item,
+  .how-ready .how-col img {
+    opacity: 0;
+  }
+
+  .how-ready .features-header h2::after {
+    transform: scaleX(0);
+  }
+
+  /* Textos: suben uno tras otro */
+  .how-ready .is-in .how-item {
+    animation: how-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--how-delay, 0s) both;
+  }
+
+  /* Etiqueta del paso: aparece con rebote */
+  .how-ready .is-in .step-badge.how-item {
+    animation: how-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) var(--how-delay, 0s) both;
+  }
+
+  .how-ready .features-header.is-in h2::after {
+    transform: none;
+    transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.4s;
+  }
+
+  /* Pantallas de la app: giran hacia el frente y luego flotan */
+  .how-ready .is-in img {
+    animation:
+      how-phone 1s cubic-bezier(0.22, 1, 0.36, 1) both,
+      how-float 5s ease-in-out 1s infinite;
+    transition: scale 0.35s ease;
+  }
+
+  .how-ready .how-col:not(.is-live) img {
+    animation-play-state: paused;
+  }
+
+  /* Palabras clave: se pintan como con marcatextos */
+  .how-ready .how-item strong {
+    background: linear-gradient(rgba(242, 195, 48, 0.45), rgba(242, 195, 48, 0.45)) no-repeat 0 90% / 0% 38%;
+  }
+
+  .how-ready .is-in .how-item strong {
+    background-size: 100% 38%;
+    transition: background-size 0.8s ease calc(var(--how-delay, 0s) + 0.5s);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .how-ready .is-in img:hover {
+    scale: 1.03;
+  }
+}
+
+@keyframes how-rise {
+  from { opacity: 0; transform: translateY(36px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes how-pop {
+  from { opacity: 0; transform: scale(0.5); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes how-phone {
+  from {
+    opacity: 0;
+    transform: perspective(900px) translate3d(calc(var(--how-side) * 40px), 50px, 0) rotateY(calc(var(--how-side) * -32deg)) scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(900px) translate3d(0, 0, 0) rotateY(0deg) scale(1);
+  }
+}
+
+@keyframes how-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -12px; }
+}
+
+/* Hero en escritorio: alto ajustado a la ilustración (posición absoluta), sin el margen de 30vh de la plantilla */
+@media screen and (min-width: 994px) {
+  #fh5co-hero-wrapper {
+    height: 690px;
+    min-height: 0;
+    margin-bottom: 0;
+  }
+
+  .pains-section {
+    padding-top: 56px;
+  }
+}
+
+@media screen and (min-width: 1201px) and (max-width: 1400px) {
+  #fh5co-hero-wrapper {
+    height: 670px;
+  }
+}
+
+@media screen and (min-width: 994px) and (max-width: 1200px) {
+  #fh5co-hero-wrapper {
+    height: 770px;
+  }
+}

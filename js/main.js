@@ -144,6 +144,32 @@
 		revealOnScroll();
 	};
 
+	// Animaciones de "¿Cómo funciona?": cada columna se anima al entrar en pantalla
+	var howItWorks = function() {
+		var cols = document.querySelectorAll('.how-col');
+		if (!cols.length || !('IntersectionObserver' in window)) { return; }
+
+		var STAGGER = 0.12; // segundos entre un texto y el siguiente
+
+		var observer = new IntersectionObserver(function(entries) {
+			entries.forEach(function(entry) {
+				if (entry.isIntersecting) { entry.target.classList.add('is-in'); }
+				// La flotación se pausa fuera de pantalla
+				entry.target.classList.toggle('is-live', entry.isIntersecting);
+			});
+		}, { threshold: 0.2 });
+
+		cols.forEach(function(col) {
+			$(col).find('h1, h2, p, li, .step-badge').each(function(i) {
+				this.classList.add('how-item');
+				this.style.setProperty('--how-delay', (0.1 + i * STAGGER).toFixed(2) + 's');
+			});
+			observer.observe(col);
+		});
+
+		document.documentElement.classList.add('how-ready');
+	};
+
     $.fn.goTo = function() {
         $(document).trigger('pains:settle');
         $('html, body').animate({
@@ -155,6 +181,7 @@
 	$(function(){
 		owlCarousel();
 		painsAccordion();
+		howItWorks();
 
 		$('#spots-left').text(SPOTS_LEFT);
 
